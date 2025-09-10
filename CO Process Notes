@@ -1,0 +1,84 @@
+import React, { useEffect, useState } from 'react';
+</div>
+<div className="flex flex-col gap-2">
+<button onClick={(e)=>{e.stopPropagation(); setEditing(p.id);}} className="px-2 py-1 border rounded text-sm">Edit</button>
+<button onClick={(e)=>{e.stopPropagation(); removeProcess(p.id);}} className="px-2 py-1 text-sm text-red-600">Delete</button>
+</div>
+</div>
+))}
+</div>
+
+
+<div className="mt-4 text-xs text-gray-500">
+Data storage: local to browser (use Export/Import to transfer). To share with the whole team, commit `call-processes.json` to GitHub and instruct teammates to Import it.
+</div>
+</div>
+</div>
+</div>
+
+
+{/* Modal for selected process */}
+{selectedId && (
+(()=>{
+const proc = processes.find(p=>p.id===selectedId);
+if(!proc) return null;
+return (
+<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+<div className="w-11/12 max-w-3xl bg-white rounded shadow-lg overflow-hidden">
+<div className="flex items-center justify-between p-4 border-b">
+<div>
+<h2 className="text-lg font-semibold">{proc.title}</h2>
+<div className="text-sm text-gray-500">{proc.description}</div>
+</div>
+<div className="flex items-center gap-2">
+<button onClick={()=>{navigator.clipboard.writeText(JSON.stringify(proc, null, 2)); alert('Copied process JSON to clipboard');}} className="px-3 py-1 border rounded">Copy JSON</button>
+<button onClick={()=>setSelectedId(null)} className="px-3 py-1 bg-gray-200 rounded">Close</button>
+</div>
+</div>
+<div className="p-4">
+<StepViewer steps={proc.steps} />
+</div>
+</div>
+</div>
+);
+})()
+)}
+</div>
+);
+}
+
+
+function StepViewer({steps}){
+const [index, setIndex] = useState(0);
+useEffect(()=> setIndex(0), [steps]);
+if(!steps || steps.length===0) return <div>No steps defined.</div>;
+
+
+const s = steps[index];
+return (
+<div>
+<div className="flex items-center justify-between mb-4">
+<div className="text-sm text-gray-500">Step {index+1} of {steps.length}</div>
+<div className="space-x-2">
+<button onClick={()=>{if(index>0) setIndex(index-1);}} className="px-3 py-1 border rounded">Prev</button>
+<button onClick={()=>{if(index<steps.length-1) setIndex(index+1);}} className="px-3 py-1 border rounded">Next</button>
+</div>
+</div>
+
+
+<div className="p-4 border rounded bg-gray-50">
+<h3 className="font-semibold text-lg">{s.title}</h3>
+<p className="mt-2 whitespace-pre-line">{s.text}</p>
+</div>
+
+
+<div className="mt-4 grid grid-cols-4 gap-2">
+{steps.map((st, i)=> (
+<button key={st.id} onClick={()=>setIndex(i)} className={`p-2 text-sm border rounded ${i===index? 'bg-blue-600 text-white' : 'bg-white'}`}>
+{i+1}. {st.title}
+</button>
+))}
+</div>
+</div>
+);
+}
